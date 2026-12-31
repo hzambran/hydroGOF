@@ -37,16 +37,12 @@ sKGE.default <- function(sim, obs, s=c(1,1,1), na.rm=TRUE,
                          ) { 
 
   lKGE <- function(i, lsim, lobs, s=c(1,1,1), na.rm=TRUE, 
-                   method=c("2009", "2012", "2021"), out.type="single",
-                   fun1=NULL,
-                   ...,
-                   epsilon.type=c("none", "Pushpalatha2012", "otherFactor", "otherValue"), 
-                   epsilon.value=NA) {
+                   method=c("2009", "2012", "2021"), out.type="single") {
     llsim <- lsim[[i]]
     llobs <- lobs[[i]]
 
-    out <- KGE(sim=llsim, obs=llobs, s=s, na.rm=na.rm, method=method, out.type=out.type,
-               fun=fun1, ..., epsilon.type=epsilon.type, epsilon.value=epsilon.value)
+    out <- KGE(sim=llsim, obs=llobs, s=s, na.rm=na.rm, method=method, out.type=out.type)
+
     return(out)
   } #'lKGE' END
 
@@ -118,10 +114,9 @@ sKGE.default <- function(sim, obs, s=c(1,1,1), na.rm=TRUE,
 
 
   # Computing Annual KGE values
-  #if (!is.null(fun)) {
+  # ('fun' and 'epsilon' were already applied above to the full 'sim' and 'obs' series)
   KGE.yr <- sapply(1:nyears, FUN=lKGE, lsim=sim.PerYear, lobs=obs.PerYear, s=s, 
-                   na.rm= na.rm, method=method, out.type="single", 
-                   fun1=fun, ..., epsilon.type=epsilon.type, epsilon.value=epsilon.value)
+                   na.rm= na.rm, method=method, out.type="single")
 
   names(KGE.yr) <- as.character(years.unique)
 
