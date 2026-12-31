@@ -202,6 +202,26 @@ test_that("sKGE returns internally consistent yearly output", {
   expect_equal(unname(out$sKGE.value), mean(unname(out$KGE.PerYear)), tolerance = 1e-12)
 })
 
+test_that("sKGE applies 'fun' and 'epsilon' only once", {
+  dates <- seq.Date(as.Date("2001-01-01"), as.Date("2003-12-31"), by = "day")
+  n     <- length(dates)
+  obs   <- zoo::zoo(20 + 15 * sin(2 * pi * seq_len(n) / 365) + seq_len(n) / 200, dates)
+  sim   <- obs * 1.1 + 3 * cos(seq_len(n) / 10)
+  eps   <- mean(obs) / 100
+  inv   <- function(x) 1 / x
+
+  expect_equal(sKGE(sim, obs, fun = sqrt), sKGE(sqrt(sim), sqrt(obs)))
+  expect_equal(sKGE(sim, obs, fun = inv), sKGE(inv(sim), inv(obs)))
+  expect_equal(sKGE(sim, obs, fun = log, epsilon.type = "Pushpalatha2012"),
+               sKGE(log(sim + eps), log(obs + eps)))
+  expect_equal(unname(sKGE(cbind(sim, sim), cbind(obs, obs), fun = sqrt)),
+               rep(sKGE(sqrt(sim), sqrt(obs)), 2))
+
+  # arguments of 'fun' given through '...'
+  pow <- function(x, a) x^a
+  expect_equal(sKGE(sim, obs, fun = pow, a = 0.3), sKGE(sim^0.3, obs^0.3))
+})
+
 test_that("pfactor matches scalar and matrix expectations", {
   x <- c(1, 2, 3, 4)
   lband <- c(0, 1, 2, 3)
